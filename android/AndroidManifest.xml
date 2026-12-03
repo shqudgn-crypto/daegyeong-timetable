@@ -20,21 +20,17 @@
             </intent-filter>
         </activity>
 
-        <!-- 큰 위젯은 처음 만든 위젯과 같은 클래스: 이미 붙여 둔 위젯이 그대로 큰 위젯으로 바뀐다 -->
-        <receiver android:name=".TimetableWidget" android:exported="true" android:label="대경선 (큰 위젯)">
+        <receiver android:name=".TimetableWidget$Medium" android:exported="true" android:label="대경선 (중간 위젯)">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_medium" />
+        </receiver>
+        <!-- 작은 위젯 리시버가 매분 알람·시계 변경도 받아 두 위젯을 함께 갱신(위젯을 안 붙여도 등록돼 있음) -->
+        <receiver android:name=".TimetableWidget$Small" android:exported="true" android:label="대경선 (작은 위젯)">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_large" />
-        </receiver>
-        <receiver android:name=".TimetableWidget$Medium" android:exported="true" android:label="대경선 (중간 위젯)">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_medium" />
-        </receiver>
-        <receiver android:name=".TimetableWidget$Small" android:exported="true" android:label="대경선 (작은 위젯)">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_small" />
         </receiver>
     </application>

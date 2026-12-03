@@ -14,10 +14,11 @@ final class Schedule {
     static final class Result {
         final long depAt;        // 다음 열차(오늘 끝났으면 다음 운행일 첫차) 출발 시각 epoch ms. 열차 없으면 0
         final int dep, arr;      // 같은 열차의 출발·도착(분)
-        final int after;         // 그다음 열차 출발(분), 없으면 -1
+        final int[] after;       // 그다음 열차들 출발(분), 최대 2개
         final boolean tomorrow;  // 오늘 끝, 다음 운행일 첫차
-        Result(long depAt, int dep, int arr, int after, boolean tomorrow) {
-            this.depAt = depAt; this.dep = dep; this.arr = arr; this.after = after; this.tomorrow = tomorrow;
+        final boolean holiday;   // 위 열차가 주말·휴일 시간표인지
+        Result(long depAt, int dep, int arr, int[] after, boolean tomorrow, boolean holiday) {
+            this.depAt = depAt; this.dep = dep; this.arr = arr; this.after = after; this.tomorrow = tomorrow; this.holiday = holiday;
         }
     }
 
@@ -28,16 +29,25 @@ final class Schedule {
         midnight(sd);
         double nowMin = h * 60 + now.get(Calendar.MINUTE) + now.get(Calendar.SECOND) / 60.0 + (h < 3 ? 1440 : 0);
 
-        int[][] list = src.trains(isHoliday(sd, holidays));
+        boolean hol = isHoliday(sd, holidays);
+        int[][] list = src.trains(hol);
         for (int i = 0; i < list.length; i++) {
             if (list[i][0] < nowMin) continue;
-            return new Result(at(sd, list[i][0]), list[i][0], list[i][1], i + 1 < list.length ? list[i + 1][0] : -1, false);
+            return new Result(at(sd, list[i][0]), list[i][0], list[i][1], following(list, i), false, hol);
         }
         Calendar nd = (Calendar) sd.clone();
         nd.add(Calendar.DATE, 1);
-        int[][] nl = src.trains(isHoliday(nd, holidays));
-        if (nl.length == 0) return new Result(0, 0, 0, -1, true);
-        return new Result(at(nd, nl[0][0]), nl[0][0], nl[0][1], nl.length > 1 ? nl[1][0] : -1, true);
+        boolean nhol = isHoliday(nd, holidays);
+        int[][] nl = src.trains(nhol);
+        if (nl.length == 0) return new Result(0, 0, 0, new int[0], true, nhol);
+        return new Result(at(nd, nl[0][0]), nl[0][0], nl[0][1], following(nl, 0), true, nhol);
+    }
+
+    private static int[] following(int[][] list, int i) {
+        int n = Math.min(2, list.length - i - 1);
+        int[] out = new int[n];
+        for (int k = 0; k < n; k++) out[k] = list[i + 1 + k][0];
+        return out;
     }
 
     /** 남은 시간 문구. 앱과 같음: 1분 미만 "곧 출발", 1시간 미만 "N분 후", 그 이상 "H시간 M분 후" */
