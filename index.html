@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대경선 시간표</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <style>
 /* VOICE: 역 승강장 안내판처럼 — 짧고 단호하게, 지금 탈 열차 하나가 주인공
    IDEA: 승강장 노선도 띠 + 발차 안내판
    PICTURE: 다음 열차 "N분 후" 큰 숫자와, 그 아래 매달린 시각 목록
-   COLOUR and TYPE: 깊은 파랑 띠, 흰 판, 주황 경고 한 색 / IBM Plex Sans KR, 숫자는 고정폭
+   COLOUR and TYPE: 깊은 파랑 띠, 흰 판, 주황 경고 한 색 / 기기 기본 한글 글꼴(외부 요청 없음), 숫자는 고정폭
    LAYOUT: 한 줄 기둥(폰 우선). 위 노선 띠 → 다음 열차 → 저장 구간 → 전체 시간표 */
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0c1119);--ink:light-dark(#10151c,#eef2f7);--mute:light-dark(#5d6774,#98a3b3);
@@ -18,7 +18,7 @@
   --card:light-dark(#f3f5f8,#151d2a);--hot:#ff5b1f;--ok:light-dark(#0b4aa2,#7fb2ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -134,8 +134,14 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
+// 저장값이 깨졌거나 조작돼도 앱이 멈추지 않게: 아는 역 이름만 통과
+const okRoute = r => r && typeof r === "object" && ST.includes(r.from) && ST.includes(r.to) && r.from !== r.to;
 let saved = store.get("dg-saved", []);
-let cur = store.get("dg-cur", saved[0] || { from: null, to: null });
+saved = Array.isArray(saved) ? saved.filter(okRoute).map(r => ({ from: r.from, to: r.to })) : [];
+let cur = store.get("dg-cur", null);
+if (!(cur && typeof cur === "object")) cur = {};
+cur = { from: ST.includes(cur.from) ? cur.from : null, to: ST.includes(cur.to) && cur.to !== cur.from ? cur.to : null };
+if (!cur.from && !cur.to && saved[0]) cur = { ...saved[0] };
 let mode = cur.from ? (cur.to ? null : "to") : "from";
 let dayOverride = null;   // null = 자동, "weekday" | "holiday"
 let overrideFor = null;   // 직접 고른 날(운행일). 날이 바뀌면 다시 자동
