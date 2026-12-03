@@ -19,7 +19,7 @@ Invoke-Tool java -cp build\test kr.daegyeong.timetable.ScheduleCheck
 Copy-Item ..\index.html build\assets\
 Invoke-Tool "$BT\aapt2.exe" compile --dir res -o build\res.zip
 Invoke-Tool "$BT\aapt2.exe" link -I $JAR --manifest AndroidManifest.xml -A build\assets --java build\gen `
-    --min-sdk-version 29 --target-sdk-version 34 --version-code 1 --version-name 1.0 -o build\app.apk build\res.zip
+    --min-sdk-version 29 --target-sdk-version 34 --version-code 2 --version-name 1.1 -o build\app.apk build\res.zip
 
 # 3) 코드 → dex
 $src = (Get-ChildItem src, build\gen -Recurse -Filter *.java).FullName

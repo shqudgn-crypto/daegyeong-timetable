@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="kr.daegyeong.timetable">
 
+    <!-- 위젯 "N분 후"를 매분 정확히 갱신. 직접 설치(사이드로드) 앱이라 USE_EXACT_ALARM 사용 가능(Play 스토어 정책 대상 아님) -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+
     <application
         android:label="대경선 시간표"
         android:icon="@drawable/ic_app"
@@ -16,14 +20,22 @@
             </intent-filter>
         </activity>
 
-        <receiver android:name=".TimetableWidget" android:exported="true"
-            android:label="대경선 다음 열차">
+        <!-- 큰 위젯은 처음 만든 위젯과 같은 클래스: 이미 붙여 둔 위젯이 그대로 큰 위젯으로 바뀐다 -->
+        <receiver android:name=".TimetableWidget" android:exported="true" android:label="대경선 (큰 위젯)">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_large" />
+        </receiver>
+        <receiver android:name=".TimetableWidget$Medium" android:exported="true" android:label="대경선 (중간 위젯)">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_medium" />
+        </receiver>
+        <receiver android:name=".TimetableWidget$Small" android:exported="true" android:label="대경선 (작은 위젯)">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_small" />
         </receiver>
     </application>
 </manifest>

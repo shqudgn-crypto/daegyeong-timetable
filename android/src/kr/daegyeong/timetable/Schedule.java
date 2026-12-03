@@ -4,7 +4,7 @@ import java.util.Calendar;
 import java.util.Locale;
 import java.util.Set;
 
-/** 앱(index.html)의 plan()과 같은 규칙. 안드로이드 의존 없음 → 테스트에서 그대로 돌린다. */
+/** 앱(index.html)의 plan()·until()과 같은 규칙. 안드로이드 의존 없음 → 테스트에서 그대로 돌린다. */
 final class Schedule {
     private Schedule() {}
 
@@ -12,9 +12,13 @@ final class Schedule {
     interface Source { int[][] trains(boolean holiday); }
 
     static final class Result {
-        final String time, more;   // 위젯에 보일 두 칸
-        final long refreshAt;      // 이 시각이 지나면 다시 그려야 함(epoch ms)
-        Result(String time, String more, long refreshAt) { this.time = time; this.more = more; this.refreshAt = refreshAt; }
+        final long depAt;        // 다음 열차(오늘 끝났으면 다음 운행일 첫차) 출발 시각 epoch ms. 열차 없으면 0
+        final int dep, arr;      // 같은 열차의 출발·도착(분)
+        final int after;         // 그다음 열차 출발(분), 없으면 -1
+        final boolean tomorrow;  // 오늘 끝, 다음 운행일 첫차
+        Result(long depAt, int dep, int arr, int after, boolean tomorrow) {
+            this.depAt = depAt; this.dep = dep; this.arr = arr; this.after = after; this.tomorrow = tomorrow;
+        }
     }
 
     static Result next(Source src, Set<String> holidays, Calendar now) {
@@ -27,16 +31,24 @@ final class Schedule {
         int[][] list = src.trains(isHoliday(sd, holidays));
         for (int i = 0; i < list.length; i++) {
             if (list[i][0] < nowMin) continue;
-            String more = i + 1 < list.length ? "다음 " + fmt(list[i + 1][0]) : "막차";
-            // 출발 1초 뒤 다음 열차로 넘김
-            return new Result(fmt(list[i][0]) + " → " + fmt(list[i][1]), more, at(sd, list[i][0]) + 1000);
+            return new Result(at(sd, list[i][0]), list[i][0], list[i][1], i + 1 < list.length ? list[i + 1][0] : -1, false);
         }
         Calendar nd = (Calendar) sd.clone();
         nd.add(Calendar.DATE, 1);
         int[][] nl = src.trains(isHoliday(nd, holidays));
-        if (nl.length == 0) return new Result("열차 없음", "", at(nd, 24 * 60 + 3 * 60));
-        return new Result("첫차 " + fmt(nl[0][0]), "오늘 끝", at(nd, nl[0][0]) + 1000);
+        if (nl.length == 0) return new Result(0, 0, 0, -1, true);
+        return new Result(at(nd, nl[0][0]), nl[0][0], nl[0][1], nl.length > 1 ? nl[1][0] : -1, true);
     }
+
+    /** 남은 시간 문구. 앱과 같음: 1분 미만 "곧 출발", 1시간 미만 "N분 후", 그 이상 "H시간 M분 후" */
+    static String until(long depAt, long nowMs) {
+        long s = Math.max(0, (depAt - nowMs) / 1000);
+        if (s < 60) return "곧 출발";
+        long m = s / 60;
+        return m < 60 ? m + "분 후" : (m / 60) + "시간 " + (m % 60) + "분 후";
+    }
+
+    static boolean soon(long depAt, long nowMs) { return depAt - nowMs < 4 * 60_000L; }   // 3분 이하 강조
 
     static boolean isHoliday(Calendar d, Set<String> holidays) {
         int w = d.get(Calendar.DAY_OF_WEEK);

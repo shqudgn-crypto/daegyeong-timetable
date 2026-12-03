@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 작은 위젯(2x2): 첫 저장 구간 하나. 남은 시간이 주인공 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical" android:background="@drawable/widget_bg"
+    android:padding="14dp">
+
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#ffffff" android:textSize="14sp" android:text="앱에서 구간을 저장하세요" />
+
+    <LinearLayout android:id="@+id/slot0" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:visibility="gone">
+        <TextView android:id="@+id/name0" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#d6e4ff" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/left0" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#ffffff" android:textSize="36sp" android:textStyle="bold" android:maxLines="1"
+            android:includeFontPadding="false" android:layout_marginTop="2dp" android:layout_marginBottom="2dp" android:fontFeatureSettings="tnum" />
+        <TextView android:id="@+id/time0" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#ffffff" android:textSize="14sp" android:maxLines="1" android:fontFeatureSettings="tnum" />
+    </LinearLayout>
+</LinearLayout>
