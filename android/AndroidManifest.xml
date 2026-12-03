@@ -6,7 +6,7 @@
         android:label="대경선 시간표"
         android:icon="@drawable/ic_app"
         android:allowBackup="false"
-        android:theme="@android:style/Theme.DeviceDefault.DayNight.NoActionBar">
+        android:theme="@style/App">
 
         <activity android:name=".MainActivity" android:exported="true"
             android:configChanges="orientation|screenSize|uiMode">

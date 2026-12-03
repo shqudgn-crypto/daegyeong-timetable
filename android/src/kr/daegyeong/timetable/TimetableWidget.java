@@ -53,7 +53,9 @@ public class TimetableWidget extends AppWidgetProvider {
             // shortcut: 저장 구간 앞 3개만 보임. 더 필요하면 ListView(RemoteViewsService)로 교체
             for (int i = 0; routes != null && i < routes.length() && shown < ROW.length; i++) {
                 final JSONObject r = routes.getJSONObject(i);
-                Schedule.Result res = Schedule.next(hol -> toArray(r.optJSONArray(hol ? "holiday" : "weekday")), holidays, now);
+                Schedule.Result res = Schedule.next(new Schedule.Source() {   // 람다는 android.jar로 컴파일 안 돼서 익명 클래스
+                    @Override public int[][] trains(boolean hol) { return toArray(r.optJSONArray(hol ? "holiday" : "weekday")); }
+                }, holidays, now);
                 v.setViewVisibility(ROW[shown], View.VISIBLE);
                 v.setTextViewText(NAME[shown], r.optString("from") + " → " + r.optString("to"));
                 v.setTextViewText(TIME[shown], res.time);

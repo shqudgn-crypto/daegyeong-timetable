@@ -24,7 +24,8 @@ Invoke-Tool "$BT\aapt2.exe" link -I $JAR --manifest AndroidManifest.xml -A build
 # 3) 코드 → dex
 $src = (Get-ChildItem src, build\gen -Recurse -Filter *.java).FullName
 Invoke-Tool javac -encoding UTF-8 -source 8 -target 8 -bootclasspath $JAR -nowarn -d build\classes @src
-Invoke-Tool "$BT\d8.bat" --lib $JAR --min-api 29 --output build @((Get-ChildItem build\classes -Recurse -Filter *.class).FullName)
+Invoke-Tool jar cf build\classes.jar -C build\classes .
+Invoke-Tool "$BT\d8.bat" --lib $JAR --min-api 29 --output build build\classes.jar
 Push-Location build; Invoke-Tool "$BT\aapt.exe" add app.apk classes.dex; Pop-Location
 
 # 4) 정렬 + 서명(디버그 키: 같은 PC에서 다시 빌드해야 기존 앱 위에 업데이트 설치됨)
