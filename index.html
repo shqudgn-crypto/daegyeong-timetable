@@ -28,7 +28,11 @@ header{background:var(--band);color:var(--bandInk);padding:18px 0 0}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 h1{margin:0;font-size:32px;line-height:1.05;font-weight:700}
 .clock{font-size:20px;font-weight:600;opacity:.9}
-.day{margin-top:10px;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:8px 14px;min-height:40px;color:#fff;font-size:14px}
+.days{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dsw{display:inline-flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.dsw button{border:0;background:none;color:#fff;border-radius:999px;padding:8px 16px;min-height:40px;font-size:15px;font-weight:600;opacity:.75}
+.dsw button.on{background:#fff;color:var(--band);opacity:1}
+.dnote{font-size:13px;opacity:.85}
 
 /* 노선 띠 */
 .strip{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin-top:16px;padding-bottom:4px}
@@ -93,7 +97,7 @@ foot,footer{display:block;color:var(--mute);font-size:13px;padding:24px 0 40px}
 <header>
   <div class="wrap">
     <div class="top"><h1>대경선</h1><div class="clock num" id="clock"></div></div>
-    <button class="day" id="dayBtn"></button>
+    <div class="days"><div class="dsw" id="days" role="group" aria-label="시간표 종류"><button data-day="weekday">평일</button><button data-day="holiday">주말·휴일</button></div><span class="dnote" id="dayNote"></span></div>
     <div class="strip" id="strip"><div class="stations" id="stations"></div></div>
   </div>
 </header>
@@ -134,6 +138,7 @@ let saved = store.get("dg-saved", []);
 let cur = store.get("dg-cur", saved[0] || { from: null, to: null });
 let mode = cur.from ? (cur.to ? null : "to") : "from";
 let dayOverride = null;   // null = 자동, "weekday" | "holiday"
+let overrideFor = null;   // 직접 고른 날(운행일). 날이 바뀌면 다시 자동
 
 // ── 시간 계산 ──
 // 새벽 3시 전까지는 전날 운행으로 본다(자정 넘는 막차 때문).
@@ -240,8 +245,12 @@ function drawCards(now) {
 }
 
 function drawDay(now) {
-  const t = dayOverride || dayType(serviceDay(now));
-  $("dayBtn").textContent = `${t === "holiday" ? "주말·휴일" : "평일"} 시간표 · ${dayOverride ? "직접 고름 (누르면 바꿈)" : "자동 (누르면 바꿈)"}`;
+  const sd = serviceDay(now);
+  if (dayOverride && overrideFor !== ymd(sd)) dayOverride = null;   // 날이 바뀌면 자동으로 복귀
+  const auto = dayType(sd), t = dayOverride || auto;
+  for (const b of $("days").children) b.classList.toggle("on", b.dataset.day === t);
+  const w = "일월화수목금토"[sd.getDay()];
+  $("dayNote").textContent = dayOverride ? `직접 고름 · ${auto === "holiday" ? "주말·휴일" : "평일"} 누르면 자동` : `오늘(${w}) 기준 자동`;
 }
 
 function tick() {
@@ -267,11 +276,12 @@ $("stations").addEventListener("click", e => {
 $("fromBtn").addEventListener("click", () => { mode = "from"; drawPick(); });
 $("toBtn").addEventListener("click", () => { mode = "to"; drawPick(); });
 $("swap").addEventListener("click", () => { cur = { from: cur.to, to: cur.from }; all(); });
-$("dayBtn").addEventListener("click", () => {
-  const auto = dayType(serviceDay(new Date()));
-  const shown = dayOverride || auto;
-  const nextType = shown === "weekday" ? "holiday" : "weekday";
-  dayOverride = nextType === auto ? null : nextType;
+$("days").addEventListener("click", e => {
+  const b = e.target.closest("[data-day]"); if (!b) return;
+  const sd = serviceDay(new Date());
+  const pick = b.dataset.day;
+  if (pick === dayType(sd)) dayOverride = null;   // 오늘 요일에 맞는 쪽을 누르면 다시 자동
+  else { dayOverride = pick; overrideFor = ymd(sd); }
   tick();
 });
 $("next").addEventListener("click", e => {
