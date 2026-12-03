@@ -132,8 +132,14 @@ const HOLI = new Set(DATA.holidays || []);
 // ── 저장 ──
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} if (k === "dg-saved") syncWidget(v); }
 };
+// 안드로이드 앱 안에서만: 저장 구간과 그 열차 시각을 홈 화면 위젯에 넘긴다(웹 브라우저에선 아무 일 없음)
+function syncWidget(list) {
+  if (!window.Widget) return;
+  const pairs = (from, to, type) => trains(from, to, type).map(t => [t.dep, t.arr]);
+  window.Widget.save(JSON.stringify({ holidays: DATA.holidays || [], routes: list.map(r => ({ from: r.from, to: r.to, weekday: pairs(r.from, r.to, "weekday"), holiday: pairs(r.from, r.to, "holiday") })) }));
+}
 // 저장값이 깨졌거나 조작돼도 앱이 멈추지 않게: 아는 역 이름만 통과
 const okRoute = r => r && typeof r === "object" && ST.includes(r.from) && ST.includes(r.to) && r.from !== r.to;
 let saved = store.get("dg-saved", []);
@@ -304,6 +310,7 @@ $("cards").addEventListener("click", e => {
 
 $("foot").textContent = `시간표 기준: ${DATA.asOf || "-"} · 출처: ${(DATA.sourceNames || []).join(", ")} · ${DATA.note || ""}`;
 all();
+syncWidget(saved);
 setInterval(tick, 1000);
 }
 </script>

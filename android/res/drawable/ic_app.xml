@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱 아이콘: 파란 판 위 흰 노선 띠와 역 점 세 개 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#0b4aa2" android:pathData="M10,0h28a10,10 0 0 1 10,10v28a10,10 0 0 1 -10,10h-28a10,10 0 0 1 -10,-10v-28a10,10 0 0 1 10,-10z" />
+    <path android:fillColor="#ffffff" android:pathData="M8,22h32v4h-32z" />
+    <path android:fillColor="#ffffff" android:pathData="M12,24m-5,0a5,5 0 1 0 10,0a5,5 0 1 0 -10,0" />
+    <path android:fillColor="#ffffff" android:pathData="M24,24m-5,0a5,5 0 1 0 10,0a5,5 0 1 0 -10,0" />
+    <path android:fillColor="#ff5b1f" android:pathData="M36,24m-5,0a5,5 0 1 0 10,0a5,5 0 1 0 -10,0" />
+</vector>
